@@ -37,7 +37,12 @@ FROM debian:bookworm-slim AS production
 # Install CA certificates (TLS) and minimal tzdata, then clean apt cache.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates tzdata \
+ && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
+
+# Run as non-root user (shell = /bin/sh)
+RUN useradd --system --create-home --home-dir /home/appuser --shell /bin/sh appuser
+USER appuser
 
 COPY --from=builder /api /api
 # Open port 8080 to traffic
